@@ -48,3 +48,9 @@ you want one. On the host:
 - set IRAP_SECRET_KEY and IRAP_ADMIN_PASSWORD to long private values
 - use HTTPS and set SESSION_COOKIE_SECURE=True in app.py
 - make sure the `instance` folder is kept between restarts, or bookings will be lost
+
+## GitHub Pages version
+`docs/` is a copy of the website that GitHub can publish free. Its forms send requests to
+WhatsApp, with a map link if the customer shares their location. It has no dashboard and
+saves no bookings. After changing `config.py` or a page, run `python build_static.py`.
+To publish: repository Settings > Pages > Deploy from a branch > `main`, folder `/docs`.
