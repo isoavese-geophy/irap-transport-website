@@ -1,0 +1,10 @@
+<div class="location" data-location>
+  <h3>Share your location <small>(optional)</small></h3>
+  <p>Help your driver find you. Tap the button, then choose <b>Allow</b>. Your location is sent with this request, only our team can see it, and it is removed when the trip is completed or cancelled.</p>
+  <div class="actions">
+    <button type="button" class="btn navy" data-share>Use my current location</button>
+    <button type="button" class="btn link" data-clear hidden>Remove</button>
+  </div>
+  <p class="loc-status" role="status"></p>
+  {% for k in ['lat', 'lng', 'accuracy'] %}<input type="hidden" name="{{ k }}" value="{{ data.get(k, '') if data else '' }}">{% endfor %}
+</div>

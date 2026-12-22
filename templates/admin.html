@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">{% endblock %}
+{% block content %}
+<section class="admin"><div class="wrap">
+  <div class="dash-head">
+    <h1>Bookings dashboard</h1>
+    <div class="actions">
+      <a class="btn navy" href="{{ url_for('export_csv') }}">Download for Excel (CSV)</a>
+      <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn red">Log out</button></form>
+    </div>
+  </div>
+  <p class="alert" id="fresh" hidden>New booking or location received. <a href="{{ url_for('admin') }}">Refresh</a></p>
+  <div class="cards">{% for label, value in stats.items() %}<div class="card stat"><b>{{ value }}</b>{{ label }}</div>{% endfor %}</div>
+
+  <h2>Customer locations</h2>
+  <div id="map" aria-label="Map of customer locations"></div>
+  <p class="hint">{% if points %}Click a pin for details and directions.{% else %}No shared locations yet. Pins appear when a customer shares their location.{% endif %}</p>
+
+  <div class="filters">
+    <input id="search" type="search" placeholder="Search name, phone or reference" aria-label="Search">
+    <select id="f-status" aria-label="Filter by status"><option value="">All statuses</option>{% for s in statuses %}<option>{{ s }}</option>{% endfor %}</select>
+    <select id="f-service" aria-label="Filter by service"><option value="">All services</option><option>Transfer</option><option>Hire</option></select>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>Ref</th><th>Travel</th><th>Customer</th><th>Details</th><th>Seats / Fare</th><th>Location</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for b in rows %}
+    <tr data-status="{{ b.status }}" data-service="{{ b.service }}" data-text="{{ (reference(b.id) ~ ' ' ~ b.name ~ ' ' ~ b.phone)|lower }}">
+      <td><b>{{ reference(b.id) }}</b><br><span class="tag">{{ b.service }}</span></td>
+      <td>{{ b.travel_date }} {{ b.travel_time }}{% if b.end_date %}<br>to {{ b.end_date }}{% endif %}</td>
+      <td>{{ b.name }}{% if b.customer_type %} ({{ b.customer_type }}){% endif %}<br><a href="tel:{{ b.phone }}">{{ b.phone }}</a><br>{{ b.email }}<br>
+        <a class="btn wa small-btn" href="{{ b.wa }}" target="_blank" rel="noopener">WhatsApp</a></td>
+      <td>{{ b.route }}<br>{{ b.pickup }}<br>{{ b.flight or '' }}<br><i>{{ b.notes }}</i></td>
+      <td>{{ b.passengers }}<br>{% if b.total %}K{{ b.total }}{% else %}To quote{% endif %}</td>
+      <td>{% if b.lat is not none %}
+        <button type="button" class="btn link" data-show="{{ reference(b.id) }}">Show on map</button><br>
+        <a href="https://www.google.com/maps/dir/?api=1&destination={{ b.lat }},{{ b.lng }}" target="_blank" rel="noopener">Directions</a><br>
+        <small>within {{ b.accuracy|int }} m<br>{{ b.located_at }}</small>
+        {% else %}Not shared{% endif %}</td>
+      <td><form method="post" action="{{ url_for('set_status', booking_id=b.id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <select name="status" aria-label="Status">{% for s in statuses %}<option {% if s == b.status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+        <button class="btn small-btn navy">Save</button></form></td>
+    </tr>
+    {% else %}<tr><td colspan="7">No bookings yet.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div></section>
+<script type="application/json" id="points">{{ points|tojson }}</script>
+<div id="admin-config" data-latest="{{ latest }}" data-url="{{ url_for('latest') }}" hidden></div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

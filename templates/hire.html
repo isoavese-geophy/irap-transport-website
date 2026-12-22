@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ biz.HIRE_SEATS }}-Seater Vehicle Hire{% endblock %}
+{% macro field(name, label, type='text', extra='') %}
+<div class="field">
+  <label for="{{ name }}">{{ label }}</label>
+  <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ data.get(name, '') }}" {{ extra|safe }} {% if errors.get(name) %}aria-invalid="true"{% endif %}>
+  {% if errors.get(name) %}<p class="error">{{ errors[name] }}</p>{% endif %}
+</div>
+{% endmacro %}
+{% macro choose(name, label, options) %}
+<div class="field"><label for="{{ name }}">{{ label }}</label>
+  <select id="{{ name }}" name="{{ name }}" required>
+    <option value="">Choose one</option>
+    {% for o in options %}<option {% if data.get(name) == o %}selected{% endif %}>{{ o }}</option>{% endfor %}
+  </select>
+  {% if errors.get(name) %}<p class="error">{{ errors[name] }}</p>{% endif %}
+</div>
+{% endmacro %}
+{% block content %}
+<section class="pagehead"><div class="wrap"><h1>{{ biz.HIRE_SEATS }}-seater vehicle hire</h1><p>Corporate and private hire.</p></div></section>
+<section><div class="wrap split">
+  <img class="rounded" src="{{ url_for('static', filename='img/landcruiser.jpg') }}" alt="Blue 10-seater Land Cruiser available for hire">
+  <div>
+    <p class="price">{{ biz.HIRE_PRICE }} <small>{{ biz.HIRE_PRICE_NOTE }}</small></p>
+    <ul class="ticks">
+      <li><b>Private hire:</b> driver provided</li>
+      <li><b>Dry hire:</b> vehicle only, you drive</li>
+      <li>Seats {{ biz.HIRE_SEATS }}, for work teams, families and groups</li>
+    </ul>
+    <div class="actions"><a class="btn red" href="#enquire">Request a quote</a>
+    <a class="btn wa" target="_blank" rel="noopener" href="{{ wa_link(biz.WHATSAPP_NUMBER, 'Hello IRAP, I would like to hire the 10-seater vehicle.') }}">{% include "_wa_icon.html" %} Ask on WhatsApp</a></div>
+  </div>
+</div></section>
+<section class="tint" id="enquire"><div class="wrap narrow">
+  <h2>Hire request</h2>
+  <p>We will contact you to confirm availability, price and hire conditions.</p>
+  {% if errors %}<p class="alert" role="alert">Please fix the highlighted fields.</p>{% endif %}
+  <form method="post" action="#enquire" class="panel" novalidate>
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="grid">
+      {{ field('name', 'Full name or company contact', extra='autocomplete="name"') }}
+      {{ field('phone', 'Phone / WhatsApp number', 'tel', 'autocomplete="tel"') }}
+      {{ field('email', 'Email (optional)', 'email', 'autocomplete="email"') }}
+      {{ choose('customer_type', 'Customer', biz.HIRE_CUSTOMERS) }}
+      {{ choose('route', 'Hire type', biz.HIRE_TYPES) }}
+      {{ field('passengers', 'Passengers', 'number', 'min="1" max="' ~ biz.HIRE_SEATS ~ '"') }}
+      {{ field('travel_date', 'Start date', 'date', 'min="' ~ min_date ~ '"') }}
+      {{ field('end_date', 'Return date', 'date', 'min="' ~ min_date ~ '"') }}
+      {{ field('travel_time', 'Pick-up time', 'time') }}
+      {{ field('pickup', 'Pick-up place') }}
+    </div>
+    <div class="field"><label class="check"><input type="checkbox" name="licence" value="yes" {% if data.get('licence') %}checked{% endif %}> For dry hire: the driver holds a valid driver's licence</label>
+      {% if errors.licence %}<p class="error">{{ errors.licence }}</p>{% endif %}</div>
+    <div class="field"><label for="notes">Where are you going? (optional)</label><textarea id="notes" name="notes" rows="3">{{ data.get('notes', '') }}</textarea></div>
+    {% include "_location.html" %}
+    <button class="btn red" type="submit">Send hire request</button>
+  </form>
+</div></section>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero"><div class="wrap">
+  <div>
+    <h1>Lae City to Nadzab Airport, <em>travel made easy</em></h1>
+    <p class="lead">Comfortable, safe and reliable airport transfers in both directions.</p>
+    <div class="actions">
+      <a class="btn red" href="{{ url_for('book') }}">Book a seat</a>
+      <a class="btn outline" href="{{ url_for('hire') }}">Hire a vehicle</a>
+      <a class="btn wa" href="{{ chat_url }}" target="_blank" rel="noopener">{% include "_wa_icon.html" %} WhatsApp</a>
+    </div>
+  </div>
+  <div class="fare"><span class="amount">K{{ biz.FARE_PER_HEAD }}</span><span>per head, one way</span></div>
+</div>
+<div class="wrap"><img class="fleet" src="{{ url_for('static', filename='img/vehicles.jpg') }}" alt="Two white IRAP Airport Transfer minibuses"></div>
+<div class="road" aria-hidden="true"></div>
+</section>
+
+<section><div class="wrap">
+  <h2>Our services</h2>
+  <div class="cards two">
+    <article class="service">
+      <img src="{{ url_for('static', filename='img/vehicles.jpg') }}" alt="Airport transfer minibuses">
+      <div><h3>Airport transfer</h3><p>Lae City and Nadzab Airport, both directions.</p>
+      <p class="price">K{{ biz.FARE_PER_HEAD }} <small>per head</small></p>
+      <a class="btn red" href="{{ url_for('book') }}">Book a seat</a></div>
+    </article>
+    <article class="service">
+      <img src="{{ url_for('static', filename='img/landcruiser.jpg') }}" alt="10-seater vehicle for hire">
+      <div><h3>{{ biz.HIRE_SEATS }}-seater vehicle hire</h3><p>Corporate and private. With a driver, or dry hire.</p>
+      <p class="price">{{ biz.HIRE_PRICE }} <small>{{ biz.HIRE_PRICE_NOTE }}</small></p>
+      <a class="btn red" href="{{ url_for('hire') }}">Hire the vehicle</a></div>
+    </article>
+  </div>
+</div></section>
+
+<section class="tint"><div class="wrap cards">
+  {% for title, text in [('Safe travel','Your safety comes first on every trip.'),
+                         ('Comfortable ride','Sit back in a spacious minibus with your bags.'),
+                         ('On-time service','Book ahead so we can plan around your flight.'),
+                         ('Reliable transport','A dependable link between town and the airport.')] %}
+  <article class="card"><h3>{{ title }}</h3><p>{{ text }}</p></article>
+  {% endfor %}
+</div></section>
+
+<section><div class="wrap split">
+  <div><h2>Work out your fare</h2><p>One flat price per person. Choose how many are travelling.</p></div>
+  <div class="panel calc" data-fare="{{ biz.FARE_PER_HEAD }}">
+    <label for="calc-n">Passengers</label>
+    <input id="calc-n" type="number" min="1" max="{{ biz.MAX_PASSENGERS }}" value="1">
+    <label class="check"><input id="calc-return" type="checkbox"> Return trip</label>
+    <p class="total">Total: <output>K{{ biz.FARE_PER_HEAD }}</output></p>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>How booking works</h2>
+  <ol class="steps">
+    <li><b>Send your request</b>Fill in the online form or call us.</li>
+    <li><b>We confirm</b>We phone you to confirm your seat and pick-up time.</li>
+    <li><b>Ride with us</b>Meet your driver and travel to the airport or into town.</li>
+  </ol>
+</div></section>
+{% include "_cta.html" %}
+{% endblock %}

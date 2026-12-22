@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Request Received{% endblock %}
+{% block content %}
+<section><div class="wrap narrow"><div class="panel">
+  <h1>Request received</h1>
+  <p>Thank you, {{ b.name }}. Your reference is <b>{{ reference(b.id) }}</b>.</p>
+  <p>It is <b>not confirmed yet</b>. We will contact you on {{ b.phone }}. For a faster reply, send us the details on WhatsApp.</p>
+  <p><a class="btn wa" href="{{ confirm_url }}" target="_blank" rel="noopener">{% include "_wa_icon.html" %} Send on WhatsApp</a></p>
+  <dl>
+    <dt>Service</dt><dd>{{ b.route }}</dd>
+    <dt>When</dt><dd>{{ when }}</dd>
+    <dt>Passengers</dt><dd>{{ b.passengers }}</dd>
+    <dt>Price</dt><dd>{% if b.total %}K{{ b.total }}{% else %}We will quote you{% endif %}</dd>
+    <dt>Location</dt><dd>{{ 'Shared' if b.lat is not none else 'Not shared' }}</dd>
+  </dl>
+  {% if b.status not in ['Completed', 'Cancelled'] %}
+  <form data-update="{{ url_for('booked_location') }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    {% set data = none %}{% include "_location.html" %}
+  </form>
+  {% endif %}
+  <a class="btn navy" href="{{ url_for('home') }}">Back to home</a>
+</div></div></section>
+{% endblock %}

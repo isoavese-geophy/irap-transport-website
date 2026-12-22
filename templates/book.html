@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Book a Seat{% endblock %}
+{% macro field(name, label, type='text', extra='') %}
+<div class="field">
+  <label for="{{ name }}">{{ label }}</label>
+  <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ data.get(name, '') }}" {{ extra|safe }} {% if errors.get(name) %}aria-invalid="true"{% endif %}>
+  {% if errors.get(name) %}<p class="error">{{ errors[name] }}</p>{% endif %}
+</div>
+{% endmacro %}
+{% block content %}
+<section class="pagehead"><div class="wrap"><h1>Book a seat</h1><p>Send your request and we will phone you to confirm.</p></div></section>
+<section><div class="wrap narrow">
+  {% if errors %}<p class="alert" role="alert">Please fix the highlighted fields.</p>{% endif %}
+  <form method="post" class="panel" novalidate>
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="grid">
+      {{ field('name', 'Full name', extra='autocomplete="name" required') }}
+      {{ field('phone', 'Phone number', 'tel', 'autocomplete="tel" required') }}
+      {{ field('email', 'Email (optional)', 'email', 'autocomplete="email"') }}
+      <div class="field"><label for="route">Route</label>
+        <select id="route" name="route" required>
+          <option value="">Choose a route</option>
+          {% for r in biz.ROUTES %}<option {% if data.get('route') == r %}selected{% endif %}>{{ r }}</option>{% endfor %}
+        </select>
+        {% if errors.route %}<p class="error">{{ errors.route }}</p>{% endif %}
+      </div>
+      {{ field('travel_date', 'Travel date', 'date', 'min="' ~ min_date ~ '" required') }}
+      {{ field('travel_time', 'Pick-up or flight time', 'time', 'required') }}
+      {{ field('passengers', 'Passengers', 'number', 'min="1" max="' ~ biz.MAX_PASSENGERS ~ '" required') }}
+      {{ field('flight', 'Flight number (optional)') }}
+    </div>
+    {{ field('pickup', 'Pick-up or drop-off place in Lae', extra='required placeholder="Hotel, street or landmark"') }}
+    <div class="field"><label for="notes">Notes (optional)</label><textarea id="notes" name="notes" rows="3">{{ data.get('notes', '') }}</textarea></div>
+    {% include "_location.html" %}
+    <p class="total" data-fare="{{ biz.FARE_PER_HEAD }}">Estimated fare: <output id="estimate">K{{ biz.FARE_PER_HEAD }}</output></p>
+    <button class="btn red" type="submit">Send booking request</button>
+  </form>
+</div></section>
+{% endblock %}

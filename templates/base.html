@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Airport Transfers & Vehicle Hire, Lae{% endblock %} | {{ biz.BUSINESS_NAME }}</title>
+  <meta name="description" content="Airport transfers between Lae and Nadzab Airport, and {{ biz.HIRE_SEATS }}-seater vehicle hire.">
+  <link rel="icon" href="{{ url_for('static', filename='img/logo.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <span>Lae, Morobe Province</span>
+  <span>Bookings:
+    {% for p in biz.PHONES %}<a href="tel:+675{{ p|replace(' ', '') }}">{{ p }}</a>{% if not loop.last %} / {% endif %}{% endfor %}
+  </span>
+</div></div>
+<header><div class="wrap">
+  <a class="brand" href="{{ url_for('home') }}">
+    <img src="{{ url_for('static', filename='img/logo.png') }}" alt="">
+    <span><b>IRAP</b> Transport Services</span>
+  </a>
+  <button class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav">
+    {% for endpoint, label in [('home','Home'), ('services','Airport Transfer'), ('hire','Vehicle Hire'), ('about','About'), ('contact','Contact')] %}
+      <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+    <a class="btn red" href="{{ url_for('book') }}">Book a seat</a>
+  </nav>
+</div></header>
+<main>{% block content %}{% endblock %}</main>
+<footer>
+  <div class="wrap cols">
+    <div><h3>{{ biz.BUSINESS_NAME }}</h3><p class="slogan">{{ biz.TAGLINE }}</p></div>
+    <div><h3>Contact</h3>
+      <p>{{ biz.PHONES|join(' / ') }}<br><a href="mailto:{{ biz.EMAIL }}">{{ biz.EMAIL }}</a><br>{{ biz.ADDRESS }}</p></div>
+    <div><h3>Routes</h3><p>{% for r in biz.ROUTES %}{{ r }}<br>{% endfor %}</p></div>
+  </div>
+  <p class="wrap small">&copy; {{ year }} {{ biz.BUSINESS_NAME }}</p>
+</footer>
+{% if not request.path.startswith('/admin') %}
+<a class="wa-float" href="{{ chat_url }}" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
+  {% include "_wa_icon.html" %}<span>WhatsApp us</span></a>
+{% endif %}
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

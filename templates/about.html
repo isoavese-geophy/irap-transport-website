@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}About Us{% endblock %}
+{% block content %}
+<section class="pagehead"><div class="wrap"><h1>About us</h1><p>{{ biz.TAGLINE }}.</p></div></section>
+<section><div class="wrap split">
+  <div>
+    <h2>Your link between Lae and Nadzab</h2>
+    <p>{{ biz.BUSINESS_NAME }} is a transport business based in Lae, Morobe Province. We carry passengers between Lae City and Nadzab Airport, and hire out a {{ biz.HIRE_SEATS }}-seater vehicle for corporate and private use.</p>
+    <p>Whether you are flying out for work, coming home to family or visiting Morobe, we aim to make the road part of your journey safe, comfortable and on time.</p>
+  </div>
+  <img class="rounded" src="{{ url_for('static', filename='img/vehicles.jpg') }}" alt="IRAP minibuses">
+</div></section>
+{% include "_cta.html" %}
+{% endblock %}

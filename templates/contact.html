@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Contact{% endblock %}
+{% block content %}
+<section class="pagehead"><div class="wrap"><h1>Contact us</h1><p>Call us to book or to ask a question.</p></div></section>
+<section><div class="wrap cards">
+  <article class="card"><h3>WhatsApp</h3><p>Message us any time and we will reply as soon as we can.</p><p><a class="btn wa" href="{{ chat_url }}" target="_blank" rel="noopener">{% include "_wa_icon.html" %} Start chat</a></p></article>
+  <article class="card"><h3>Phone</h3>{% for p in biz.PHONES %}<p class="big"><a href="tel:+675{{ p|replace(' ', '') }}">{{ p }}</a></p>{% endfor %}</article>
+  <article class="card"><h3>Email</h3><p><a href="mailto:{{ biz.EMAIL }}">{{ biz.EMAIL }}</a></p></article>
+  <article class="card"><h3>Postal address</h3><p>{{ biz.ADDRESS }}</p></article>
+</div></section>
+{% include "_cta.html" %}
+{% endblock %}
